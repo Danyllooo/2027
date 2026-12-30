@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lilie dla Ciebie</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style3.css" />
+    <style>
+      html,
+      body,
+      .scene {
+        background: #040203;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      .scene {
+        height: 100vh;
+        min-height: 560px;
+      }
+
+      .lily-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: #040203;
+        object-fit: contain;
+      }
+
+      .back-button {
+        z-index: 3;
+        text-decoration: none;
+      }
+
+      .flower-note {
+        position: absolute;
+        z-index: 2;
+        left: clamp(24px, 4vw, 72px);
+        top: 50%;
+        width: min(31vw, 430px);
+        transform: translateY(-50%);
+        margin: 0;
+        padding: 24px 28px 26px 26px;
+        color: rgba(255, 255, 255, 0.92);
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(1.35rem, 2.7vw, 2.45rem);
+        font-weight: 700;
+        line-height: 1.42;
+        text-align: left;
+        text-shadow: 0 3px 12px rgba(0, 0, 0, 0.95);
+        background: linear-gradient(110deg, rgba(4, 2, 3, 0.76), rgba(4, 2, 3, 0.42));
+        border-left: 2px solid rgba(247, 191, 205, 0.72);
+        border-radius: 0 18px 18px 0;
+        box-shadow: 0 14px 38px rgba(0, 0, 0, 0.34);
+        backdrop-filter: blur(7px);
+        pointer-events: none;
+      }
+
+      .flower-note::before {
+        content: "✦";
+        display: block;
+        margin-bottom: 8px;
+        color: #f7bfcd;
+        font-family: "Nunito", sans-serif;
+        font-size: 1.15rem;
+        line-height: 1;
+        text-shadow: 0 0 14px rgba(247, 191, 205, 0.55);
+      }
+
+      .scroll-hint {
+        position: absolute;
+        z-index: 2;
+        left: 50%;
+        bottom: 118px;
+        transform: translateX(-50%);
+        color: rgba(255, 255, 255, 0.72);
+        font-family: "Nunito", sans-serif;
+        font-size: clamp(0.85rem, 2vw, 1.1rem);
+        letter-spacing: 0.08em;
+        text-align: center;
+        pointer-events: none;
+      }
+
+      .scroll-hint::after {
+        content: "↓";
+        display: block;
+        margin-top: 4px;
+        font-size: 1.8rem;
+        animation: scrollBounce 1.5s ease-in-out infinite;
+      }
+
+      .wishes-section {
+        position: relative;
+        min-height: 100vh;
+        padding: clamp(42px, 8vh, 90px) clamp(18px, 5vw, 64px);
+        display: grid;
+        place-items: center;
+        background: #040203;
+      }
+
+      .letter {
+        position: relative;
+        width: min(100%, 900px);
+        min-height: min(78vh, 720px);
+        padding: clamp(44px, 8vw, 90px) clamp(28px, 8vw, 96px);
+        background:
+          linear-gradient(90deg, rgba(247, 191, 205, 0.05) 1px, transparent 1px) 0 0 / 26px 26px,
+          linear-gradient(rgba(247, 191, 205, 0.05) 1px, transparent 1px) 0 0 / 26px 26px,
+          #181215;
+        border: 2px solid rgba(247, 191, 205, 0.16);
+        border-radius: 8px 18px 10px 16px;
+        box-shadow:
+          0 20px 45px rgba(0, 0, 0, 0.42),
+          inset 0 0 45px rgba(183, 62, 109, 0.08);
+        overflow: hidden;
+      }
+
+      .letter::before,
+      .letter::after {
+        content: "";
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: rgba(183, 62, 109, 0.12);
+      }
+
+      .letter::before {
+        top: -72px;
+        left: -48px;
+      }
+
+      .letter::after {
+        right: -55px;
+        bottom: -78px;
+      }
+
+      .wish-title {
+        position: relative;
+        z-index: 1;
+        margin: 0 0 clamp(24px, 5vh, 48px);
+        color: #f7bfcd;
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(2rem, 6vw, 4.5rem);
+        line-height: 1.05;
+        text-align: center;
+      }
+
+      .wish-text {
+        position: relative;
+        z-index: 1;
+        margin: 0;
+        color: #f4e8ec;
+        font-family: "Nunito", sans-serif;
+        font-size: clamp(1.1rem, 3vw, 1.65rem);
+        line-height: 1.75;
+        white-space: pre-wrap;
+      }
+
+      @keyframes scrollBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(8px); }
+      }
+
+      @media (max-width: 900px) {
+        .scene {
+          min-height: 500px;
+        }
+
+        .flower-note {
+          left: 24px;
+          width: 38vw;
+          padding: 20px 22px 22px 20px;
+          font-size: clamp(1.15rem, 3vw, 1.75rem);
+        }
+
+        .wishes-section {
+          padding: 54px 24px;
+        }
+
+        .letter {
+          min-height: 72vh;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .scene {
+          min-height: 420px;
+        }
+
+        .scroll-hint {
+          bottom: 105px;
+        }
+
+        .flower-note {
+          left: 5vw;
+          top: 12%;
+          width: 90vw;
+          transform: none;
+          padding: 18px 20px 20px;
+          font-size: clamp(1.15rem, 5.2vw, 1.55rem);
+          line-height: 1.34;
+        }
+
+        .wishes-section {
+          min-height: 92vh;
+          padding: 28px 14px;
+        }
+
+        .letter {
+          min-height: 78vh;
+          padding: 38px 24px 48px;
+          border-radius: 6px 14px 8px 12px;
+        }
+
+        .wish-title {
+          margin-bottom: 26px;
+        }
+
+        .wish-text {
+          line-height: 1.65;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene">
+      <video class="lily-video" src="lilie.mp4" autoplay loop muted playsinline aria-label="Animowane lilie narysowane znakami"></video>
+
+      <p class="flower-note">Na razie mogę ci dać takie kwiaty, ale jeszcze dostaniesz swój wymarzony bukiet.</p>
+      <div class="scroll-hint" aria-hidden="true">Przewiń w dół</div>
+      <a href="index2.html" class="back-button" aria-label="Wróć do poprzedniej strony">←</a>
+    </div>
+
+    <section class="wishes-section" aria-label="Życzenia noworoczne">
+      <article class="letter">
+        <h2 class="wish-title">🎉🎉🎉</h2>
+        <p class="wish-text">Skarbie z okazji Nowego Roku chciałbym ci życzyć przede wszystkim tego żebyś była naprawdę szczęśliwa. Żeby każdy kolejny dzień przynosił ci coś dobrego żebyś miała jak najwięcej powodów do uśmiechu (mam nadzieje ze tymi powodami bede ja) a jak najmniej powodów do smutku. Żeby wszystkie twoje marzenia nawet te o których boisz sie głośno mówić powoli stawały sie rzeczywistością. Życzę ci też dużo siły mimo ze wiem ze jesteś silna cierpliwości do mnie i wiary w siebie bo jesteś naprawdę wyjątkową osobą i zasługujesz na wszystko co najlepsze.
+
+Chciałbym ci również podziękować za to że jesteś w moim życiu. Za każdą rozmowę każdy śmiech każdą wspólną chwile nawet za te najzwyklejsze momenty które dzięki tobie stają sie czymś wyjątkowym. Może nie zawsze potrafie odpowiednio ubrać w słowa to co czuje i nie zawsze umiem pokazać ci jak bardzo mi zależy ale chce żebyś wiedziała że jesteś dla mnie naprawdę ważna. Nie chce traktować tego co mamy jak czegoś oczywistego bo obecność drugiej osoby która potrafi poprawić humor samym swoim istnieniem jest czymś co naprawdę warto doceniać.
+
+Wiem że miniony rok nie zawsze był idealny. Były lepsze i gorsze chwile momenty w których wszystko układało sie dobrze ale też takie które pewnie chcielibyśmy zostawić za sobą. Mam jednak nadzieje że nowy rok przyniesie nam jeszcze więcej powodów do radości mniej niepotrzebnych zmartwień i mnóstwo pięknych wspomnień. Chciałbym żebyśmy potrafili rozmawiać ze sobą o wszystkim wspierać sie rozumieć i zawsze znajdować dla siebie czas niezależnie od tego co będzie sie działo.
+
+Przede wszystkim życzę ci żebyś nigdy nie zapominała o swojej wartości. Żebyś nie pozwalała nikomu odbierać sobie pewności siebie żebyś zawsze czuła sie kochana doceniana i ważna. Nie musisz być idealna nie musisz udawać kogoś innego ani ukrywać swoich emocji. Chce żebyś zawsze mogła być sobą i czuła że masz przy sobie osobe która cie wysłucha wesprze i nie odwróci sie od ciebie w trudniejszych chwilach.
+
+Mam nadzieje że ten rok będzie dla nas wyjątkowy. Że przeżyjemy razem jeszcze mnóstwo pięknych chwil będziemy mieli co wspominać i stworzymy wiele momentów do których będziemy wracać z uśmiechem. Nie wiem dokładnie co przyniesie przyszłość ale wiem że bardzo chciałbym mieć w niej ciebie.
+
+Szczęśliwego Nowego Roku mycha. Dziękuje ci za to że jesteś. Życzę ci wszystkiego co najpiękniejsze bo naprawdę na to zasługujesz. Kocham cie bardzo i mam nadzieje że w nowym roku wszystko sie poukłada i będziemy sie kochać jeszcze bardziej niż teraz. Pamiętaj że jesteś moją księżniczką i dziękuje ci za każdą chwile w której mnie wspierałaś bo ja nie zapomniałem ani jednej chwili w której mi pomogłaś. Naprawdę doceniam wszystko co dla mnie robisz i chce żebyś wiedziała że zawsze możesz na mnie liczyć tak samo jak ja mogłem liczyć na ciebie. Chce być przy tobie nie tylko wtedy kiedy jest dobrze i wszystko sie układa ale też wtedy kiedy jest ciężko i nic nie idzie po naszej myśli. Kocham cie myszko ❤️</p>
+      </article>
+    </section>
+
+    <script src="script3.js"></script>
+  </body>
+</html>
