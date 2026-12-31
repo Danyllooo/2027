@@ -129,7 +129,7 @@ $("env").addEventListener("click", () => {
 $("slides").addEventListener("click", next);
 
 let audio, gain, finished = false;
-const QUIET = 0.25; // głośność na 2 stronie (1 = pełna)
+const QUIET = 1; // głośność na 2 stronie (1 = pełna)
 
 function openSecond() {
   const frame = document.createElement("iframe");
