@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A letter for you</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;padding:24px;overflow:hidden;
+    background:radial-gradient(circle at 50% 45%,#520b18,#3b0912 55%,#26050b);font-family:Inter,sans-serif;text-align:center}
+  h1{font:400 clamp(44px,12vw,72px)/1.2 "Great Vibes",cursive;color:#f6c46d;text-shadow:0 0 18px #f6a03c55}
+  button{width:min(450px,90vw);background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:shake 2.4s ease-in-out infinite}
+  button:focus-visible{outline:2px solid #f6c46d;outline-offset:12px}
+  svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 14px 22px #0009) drop-shadow(0 0 30px #ff6a3c33)}
+  p{color:#d9b9bd;font-size:clamp(14px,4vw,20px)}
+  @keyframes shake{0%,60%,100%{transform:rotate(0)}65%{transform:rotate(-2.5deg)}70%{transform:rotate(2.5deg)}75%{transform:rotate(-2deg)}80%{transform:rotate(1.5deg)}85%{transform:rotate(-.5deg)}}
+  #flap{transform-origin:0 6px;transition:transform .3s ease-in}
+  #flap.edge{transform:scaleY(0)}
+  #flap.open{transform:scaleY(-.75);transition:transform .3s ease-out}
+  #letter{transition:transform .8s ease .55s}
+  .opened{animation:none;cursor:default}
+  .opened #letter{transform:translateY(-130px)}
+  @media (prefers-reduced-motion:reduce){button{animation:none}}
+  #title,#env,#hint{transition:opacity .8s}
+  .gone{opacity:0;pointer-events:none}
+  #slides{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:32px;cursor:pointer;
+    font:italic clamp(30px,7vw,52px)/1.4 "Playfair Display",serif;color:#fdf0ee;opacity:0;transition:opacity .9s}
+  #slides[hidden]{display:none}
+  #slides.show{opacity:1}
+  #night{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 4s}
+  #fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+</style>
+</head>
+<body>
+<h1 id="title">For Oliwia</h1>
+<button id="env" aria-label="Open the letter">
+<svg viewBox="0 0 450 295">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c70d1c"/><stop offset=".45" stop-color="#ea1f2c"/><stop offset="1" stop-color="#a90713"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4a173"/><stop offset=".25" stop-color="#ffc59a"/><stop offset="1" stop-color="#ee9268"/></linearGradient>
+    <g id="flower" fill="none" stroke="#d6312c" stroke-width="1.6">
+      <circle r="7"/><circle cy="-15" r="9"/><circle cx="14" cy="-5" r="9"/><circle cx="9" cy="12" r="9"/><circle cx="-9" cy="12" r="9"/><circle cx="-14" cy="-5" r="9"/>
+      <path d="M-22 6q-20 4-22 22q14 2 18-10M22 8q22 0 24 18q-14 6-18-8"/>
+    </g>
+    <clipPath id="shape"><path d="M0 6Q0 0 8 0H442Q450 0 450 6V35Q448 55 425 68L245 170Q224 182 204 170L25 68Q2 55 0 35Z"/></clipPath>
+  </defs>
+  <rect width="450" height="295" rx="6" fill="#8d0610"/>
+  <g id="letter">
+    <rect x="25" y="20" width="400" height="250" rx="6" fill="#fff6e8"/>
+    <text x="225" y="100" text-anchor="middle" font-family="Great Vibes,cursive" font-size="44" fill="#8d0610">With love</text>
+  </g>
+  <path d="M0 8L225 165L450 8V289Q450 295 444 295H6Q0 295 0 289Z" fill="url(#red)"/>
+  <path d="M0 293L170 135M450 293L280 135" stroke="#ff8a80" stroke-opacity=".35" stroke-width="1.5"/>
+  <g id="flap">
+    <g clip-path="url(#shape)">
+      <rect width="450" height="185" fill="url(#gold)"/>
+      <use href="#flower" transform="translate(62 62) scale(1.2)"/>
+      <use href="#flower" transform="translate(115 95) rotate(30)"/>
+      <use href="#flower" transform="translate(175 100) scale(.7)"/>
+      <use href="#flower" transform="translate(222 52) scale(1.1) rotate(15)"/>
+      <use href="#flower" transform="translate(270 135)"/>
+      <use href="#flower" transform="translate(345 90) rotate(-30)"/>
+      <use href="#flower" transform="translate(392 58) scale(1.2)"/>
+    </g>
+  </g>
+</svg>
+</button>
+<p id="hint">Kliknij na list. Włącz dźwięk.</p>
+<div id="slides" aria-live="polite" hidden></div>
+<div id="night"></div>
+<canvas id="fw" aria-label="Fireworks: 2026 turns into 2027"></canvas>
+<audio id="sound" src="sound.mp3" preload="auto" loop></audio>
+<script>
+const $ = id => document.getElementById(id);
+const name = new URLSearchParams(location.search).get("name");
+if (name) $("title").textContent = "For " + name;
+$("env").addEventListener("click", () => {
+  // regulacja przez Web Audio, bo iPhone ignoruje audio.volume
+  if (location.protocol !== "file:" && window.AudioContext) {
+    audio = new AudioContext();
+    gain = audio.createGain();
+    audio.createMediaElementSource($("sound")).connect(gain).connect(audio.destination);
+    audio.resume();
+  }
+  $("sound").play().catch(() => {});
+  const flap = $("flap");
+  flap.classList.add("edge");
+  setTimeout(() => {
+    flap.parentNode.insertBefore(flap, $("letter")); // klapka chowa się za list
+    flap.classList.replace("edge", "open");
+    $("env").classList.add("opened");
+    $("hint").textContent = "";
+  }, 300);
+}, { once: true });
+
+// TEKSTY SLAJDÓW: każda linia to jeden slajd
+const slides = [
+  "Zanim ten rok się skończy…",
+  "chce ci powiedziec dziekuje",
+  "Za twoje zaufanie, i kazda chwile ktora dzielilismy.",
+  "Szczęśliwego Nowego Roku ✨"
+];
+let current = -1, timer, busy = false;
+
+function next() {
+  if (busy || current >= slides.length - 1) return;
+  busy = true;
+  clearTimeout(timer);
+  const box = $("slides");
+  box.classList.remove("show");
+  setTimeout(() => {
+    box.textContent = slides[++current];
+    box.classList.add("show");
+    busy = false;
+    if (current === slides.length - 1) { setTimeout(finale, 4000); return; }
+    timer = setTimeout(next, 4000); // czas jednego slajdu w ms
+  }, 900);
+}
+
+$("env").addEventListener("click", () => {
+  setTimeout(() => ["title", "env", "hint"].forEach(id => $(id).classList.add("gone")), 2200);
+  setTimeout(() => {
+    $("env").tabIndex = -1;
+    $("slides").hidden = false;
+    next();
+  }, 3000);
+}, { once: true });
+$("slides").addEventListener("click", next);
+
+let audio, gain, finished = false;
+const QUIET = 0.25; // głośność na 2 stronie (1 = pełna)
+
+function openSecond() {
+  const frame = document.createElement("iframe");
+  frame.src = "index2.html";
+  frame.title = "Page 2";
+  frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:#000;opacity:0;pointer-events:none;transition:opacity 2.5s ease";
+  frame.onload = () => {
+    frame.offsetHeight; // przeglądarka zapamiętuje stan startowy
+    frame.style.opacity = 1;
+    frame.style.pointerEvents = "auto";
+    setTimeout(() => finished = true, 2600); // fajerwerki gasną po przejściu
+  };
+  document.body.appendChild(frame);
+  if (gain) gain.gain.setTargetAtTime(QUIET, audio.currentTime, .8);
+  else $("sound").volume = QUIET;
+}
+
+function finale() {
+  $("slides").classList.remove("show");
+  $("night").style.opacity = 1;
+  const cv = $("fw"), c = cv.getContext("2d");
+  let W, H, size, digits = [], rockets = [], sparks = [], six = true;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const colors = ["#ffd36b", "#ff5d7a", "#7fd7ff", "#c59bff", "#ffffff"];
+  const pick = () => colors[Math.random() * colors.length | 0];
+
+  // punkty, z których składa się cyfra nr i w czterocyfrowym napisie
+  function points(ch, i) {
+    const o = document.createElement("canvas");
+    o.width = Math.ceil(size * .65); o.height = Math.ceil(size);
+    const g = o.getContext("2d");
+    g.font = `bold ${size}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff";
+    g.fillText(ch, o.width / 2, o.height / 2);
+    const data = g.getImageData(0, 0, o.width, o.height).data, step = Math.max(3, Math.round(size / 55)), out = [];
+    for (let y = 0; y < o.height; y += step)
+      for (let x = 0; x < o.width; x += step)
+        if (data[(y * o.width + x) * 4 + 3] > 128)
+          out.push({ x: W / 2 + (i - 2) * o.width + x, y: H / 2 - o.height / 2 + y });
+    return out;
+  }
+
+  function burst(x, y, color, n = 70) {
+    for (let k = 0; k < n; k++) {
+      const a = rnd(0, 7), v = rnd(1, 6);
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color });
+    }
+  }
+
+  function launch(tx, ty, done) {
+    rockets.push({ x: tx + rnd(-60, 60), y: H, tx, ty, t: 0, color: pick(), done });
+  }
+
+  function form(ch, i, x, y, color) {
+    digits[i] = points(ch, i).map(p => ({ x, y, tx: p.x, ty: p.y, color }));
+  }
+
+  function resize() {
+    const r = window.devicePixelRatio || 1;
+    W = innerWidth; H = innerHeight; size = Math.min(W / 2.8, H * .45);
+    cv.width = W * r; cv.height = H * r; c.setTransform(r, 0, 0, r, 0, 0);
+    digits.forEach((d, i) => d && form(i === 3 && !six ? "7" : "2026"[i], i, W / 2, H / 2, d[0].color));
+  }
+  addEventListener("resize", resize);
+  resize();
+
+  [..."2026"].forEach((ch, i) => setTimeout(() => {
+    launch(W / 2 + (i - 1.5) * size * .65, H / 2, (x, y, color) => { burst(x, y, color); form(ch, i, x, y, "#ffd36b"); });
+  }, 1500 + i * 600));
+
+  const extra = () => !finished && !document.hidden && launch(rnd(W * .08, W * .92), rnd(H * .08, Math.random() < .7 ? H * .35 : H * .8), burst);
+  for (let k = 0; k < 14; k++) setTimeout(extra, 800 + k * 300);
+
+  // po chwili 6 wybucha i pojawia się 7
+  setTimeout(() => {
+    six = false;
+    (digits[3] || []).forEach(p => sparks.push({ x: p.x, y: p.y, vx: rnd(-6, 6), vy: rnd(-7, 4), life: 1, color: p.color }));
+    digits[3] = null;
+    setTimeout(() => launch(W / 2 + 1.5 * size * .65, H / 2, (x, y) => { burst(x, y, "#ff5d7a", 110); form("7", 3, x, y, "#ff5d7a");
+      for (let k = 0; k < 24; k++) setTimeout(extra, k * 130); // salwa
+      setInterval(() => { extra(); extra(); }, 600);
+      setTimeout(openSecond, 6000); // przejście na 2 stronę po 6 s
+    }), 700);
+  }, 7500);
+
+  function dot(x, y, r, color, a = 1) {
+    c.globalAlpha = a; c.fillStyle = color;
+    c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  }
+
+  (function frame() {
+    c.globalCompositeOperation = "destination-out";
+    c.globalAlpha = 1; c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = "source-over";
+    rockets = rockets.filter(k => {
+      k.t += .018;
+      const e = 1 - (1 - k.t) ** 2, x = k.x + (k.tx - k.x) * e, y = H + (k.ty - H) * e;
+      dot(x, y, 3, k.color);
+      if (k.t < 1) return true;
+      k.done(k.tx, k.ty, k.color);
+      return false;
+    });
+    sparks = sparks.filter(q => {
+      q.x += q.vx; q.y += q.vy; q.vx *= .98; q.vy = q.vy * .98 + .06; q.life -= .012;
+      if (q.life <= 0) return false;
+      dot(q.x, q.y, 2, q.color, q.life);
+      return true;
+    });
+    digits.forEach(d => d && d.forEach(p => {
+      p.x += (p.tx - p.x) * .06; p.y += (p.ty - p.y) * .06;
+      dot(p.x, p.y, Math.max(1.3, size / 130), p.color, rnd(.7, 1));
+    }));
+    if (!finished) requestAnimationFrame(frame);
+  })();
+}
+</script>
+</body>
+</html>
